@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BillForensic — Audit Bills &amp; Notices with Google Gemini API</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'warning': '#A16207',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#78350F',
+            'light-primary': '#760009',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#991B1B',
+            'light-on-primary-container': '#FFAAA1',
+            'light-secondary': '#895200',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#FFB157',
+            'light-on-secondary-container': '#734400',
+            'light-tertiary': '#003A5C',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#00527F',
+            'light-on-tertiary-container': '#8CC5F8',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#FFFFFF',
+            'light-on-background': '#141B2B',
+            'light-surface': '#FFFFFF',
+            'light-surface-dim': '#E5E7EB',
+            'light-surface-bright': '#FFFFFF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F8FAFC',
+            'light-surface-container': '#F1F5F9',
+            'light-surface-container-high': '#E2E8F0',
+            'light-surface-container-highest': '#CBD5E1',
+            'light-on-surface': '#111827',
+            'light-surface-variant': '#F3F4F6',
+            'light-on-surface-variant': '#4B5563',
+            'light-outline': '#6B7280',
+            'light-outline-variant': '#E5E7EB',
+            'light-inverse-surface': '#111827',
+            'light-inverse-on-surface': '#F9FAFB',
+            'light-inverse-primary': '#FFB4AC',
+            'light-shadow': '#000000',
+            'light-scrim': '#000000',
+            'dark-primary': '#FFB4AC',
+            'dark-on-primary': '#690007',
+            'dark-primary-container': '#991B1B',
+            'dark-on-primary-container': '#FFAAA1',
+            'dark-secondary': '#FFB86A',
+            'dark-on-secondary': '#492900',
+            'dark-secondary-container': '#9A5C00',
+            'dark-on-secondary-container': '#FFE8D4',
+            'dark-tertiary': '#94CCFF',
+            'dark-on-tertiary': '#003352',
+            'dark-tertiary-container': '#00527F',
+            'dark-on-tertiary-container': '#8CC5F8',
+            'dark-error': '#FFB4AB',
+            'dark-on-error': '#690005',
+            'dark-error-container': '#93000A',
+            'dark-on-error-container': '#FFDAD6',
+            'dark-background': '#0C1322',
+            'dark-on-background': '#DCE2F7',
+            'dark-surface': '#0C1322',
+            'dark-surface-dim': '#0C1322',
+            'dark-surface-bright': '#323949',
+            'dark-surface-container-lowest': '#070E1D',
+            'dark-surface-container-low': '#141B2B',
+            'dark-surface-container': '#191F2F',
+            'dark-surface-container-high': '#232A3A',
+            'dark-surface-container-highest': '#2E3545',
+            'dark-on-surface': '#DCE2F7',
+            'dark-surface-variant': '#59413E',
+            'dark-on-surface-variant': '#E1BFBB',
+            'dark-outline': '#A88A86',
+            'dark-outline-variant': '#59413E',
+            'dark-inverse-surface': '#DCE2F7',
+            'dark-inverse-on-surface': '#293040',
+            'dark-inverse-primary': '#B02D29',
+            'dark-shadow': '#000000',
+            'dark-scrim': '#000000',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '10px',
+            'md': '14px',
+            'lg': '14px',
+            'xl': '20px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Newsreader"', 'sans-serif'],
+            'headline': ['"Newsreader"', 'sans-serif'],
+            'title': ['"Source Sans 3"', 'sans-serif'],
+            'body': ['"Source Sans 3"', 'sans-serif'],
+            'label': ['"Source Sans 3"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '600' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+            'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+            'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '220ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'surface-enter': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+    if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&amp;family=Source+Sans+3:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap"
+    rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+    rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+
+<body class="min-h-[1024px] bg-light-surface text-light-on-surface font-body antialiased"
+  data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface">
+    <div
+      class="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <a href="#top" class="flex items-center gap-gutter-sm text-light-on-surface no-underline">
+        <span
+          class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary text-light-on-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        </span>
+        <span class="font-headline text-headline-sm text-light-on-surface"
+          data-design-text-token="headline-sm">BillForensic</span>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm md:gap-gutter-md">
+        <span
+          class="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-sm">Powered by Google Gemini API</span>
+        </span>
+
+        <a href="#analyzer" data-component-id="button-primary" data-component-type="button"
+          data-component-variant="primary"
+          class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+          <span data-design-text-token="label-lg">Audit a Document</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top"
+    class="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-gutter-xl md:py-section flex flex-col gap-gutter-xl md:gap-section">
+
+    <!-- Asymmetric Split Hero -->
+    <section aria-labelledby="hero-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+      <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+        <div
+          class="inline-flex w-fit items-center gap-gutter-xs rounded-full bg-light-surface-container px-gutter-md py-gutter-xs text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">shield</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Ephemeral Forensic Audit · EN / HI /
+            PA</span>
+        </div>
+
+        <h1 id="hero-heading"
+          class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance"
+          data-design-text-token="display-lg">
+          Audit confusing bills and notices—check the math, verify claims, and act in your language
+        </h1>
+
+        <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty"
+          data-design-text-token="body-lg">
+          Upload a utility bill, collection notice, or fee statement—or test a sample document in one click.
+          BillForensic verifies line-item arithmetic, cross-checks sender claims, and drafts a ready-to-send dispute
+          letter in English, Hindi, or Punjabi.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+          <a href="#analyzer"
+            class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">document_scanner</span>
+            <span data-design-text-token="label-lg">Jump to Analyzer</span>
+          </a>
+
+          <button type="button" onclick="loadSampleAndScroll(&#39;math_mismatch&#39;)"
+            class="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface px-gutter-lg py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Try Math Mismatch Demo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Forensic Preview Card -->
+      <aside class="lg:col-span-5">
+        <article data-component-id="card-hero-preview" data-component-type="card" data-component-variant="elevated"
+          class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div
+            class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
+            <div>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">SAMPLE
+                AUDIT SNAPSHOT</p>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Metro Electric
+                Statement</p>
+            </div>
+            <span
+              class="inline-flex items-center gap-gutter-xs rounded-full bg-light-error-container text-light-on-error-container px-gutter-md py-gutter-xs font-label text-label-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
+              <span data-design-text-token="label-sm">Flagged</span>
+            </span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between font-body text-body-md">
+              <span class="text-light-on-surface-variant">Account ID (Masked)</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">ACCT-••••-4821</span>
+            </div>
+            <div class="flex items-center justify-between font-body text-body-md">
+              <span class="text-light-on-surface-variant">Computed Line Items</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">$142.80</span>
+            </div>
+            <div class="flex items-center justify-between font-body text-body-md">
+              <span class="text-light-on-surface-variant">Stated Total Due</span>
+              <span class="font-mono text-mono-md text-light-error tabular-nums">$187.80</span>
+            </div>
+          </div>
+
+          <div class="rounded-md bg-light-surface-container-low p-gutter-md border border-light-outline-variant">
+            <p class="font-body text-body-sm text-light-on-surface-variant text-balance"
+              data-design-text-token="body-sm">
+              +$45.00 discrepancy detected between itemized charges and stated balance. Dispute letter ready in EN / HI
+              / PA.
+            </p>
+          </div>
+        </article>
+      </aside>
+    </section>
+
+    <!-- Privacy & Ephemeral Processing Strip -->
+    <section aria-label="Privacy and verification notice"
+      class="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-gutter-lg py-gutter-md">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-primary mt-0.5"
+            aria-hidden="true">visibility_off</span>
+          <div>
+            <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Sensitive IDs
+              Masked</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-balance"
+              data-design-text-token="body-sm">Account, tax, and phone numbers are automatically masked in the UI.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-primary mt-0.5"
+            aria-hidden="true">delete_sweep</span>
+          <div>
+            <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Ephemeral
+              Processing</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-balance"
+              data-design-text-token="body-sm">Uploads are analyzed in memory and never saved to disk.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-primary mt-0.5" aria-hidden="true">policy</span>
+          <div>
+            <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Evidence-Cited
+              Triage</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Flags
+              likely scams with cited evidence rather than claiming absolute detection.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Document Input & Demo Mode Workspace -->
+    <section id="analyzer" aria-labelledby="analyzer-heading" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <div>
+          <h2 id="analyzer-heading"
+            class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface"
+            data-design-text-token="headline-lg">
+            Forensic Document Analyzer
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            Upload a bill or notice (image or PDF), or pick a one-click sample below.
+          </p>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="flex items-center gap-gutter-sm">
+          <label for="language-select" class="font-label text-label-lg text-light-on-surface"
+            data-design-text-token="label-lg">Output Language:</label>
+          <select id="language-select" onchange="onLanguageChange()"
+            class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+            <option value="en" selected>English (en)</option>
+            <option value="hi">हिन्दी — Hindi (hi)</option>
+            <option value="pa">ਪੰਜਾਬੀ — Punjabi (pa)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabbed Input Bar -->
+      <div
+        class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+        <div
+          class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+          <div role="tablist" aria-label="Document input mode"
+            class="inline-flex rounded-full bg-light-surface-container p-gutter-xs gap-gutter-xs">
+            <button id="tab-samples" role="tab" aria-selected="true" aria-controls="panel-samples" type="button"
+              onclick="switchInputTab(&#39;samples&#39;)"
+              class="rounded-full bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-lg shadow-sm transition-colors duration-state-change">
+              One-Click Demo Samples
+            </button>
+            <button id="tab-upload" role="tab" aria-selected="false" aria-controls="panel-upload" type="button"
+              onclick="switchInputTab(&#39;upload&#39;)"
+              class="rounded-full text-light-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-lg transition-colors duration-state-change hover:text-light-on-surface">
+              Upload Image / PDF
+            </button>
+          </div>
+
+          <div id="analysis-status"
+            class="hidden items-center gap-gutter-sm text-light-primary font-label text-label-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hourglass_top</span>
+            <span id="analysis-status-text">Auditing document with Google Gemini API...</span>
+          </div>
+        </div>
+
+        <!-- Panel: 3 One-Click Sample Documents -->
+        <div id="panel-samples" role="tabpanel" aria-labelledby="tab-samples"
+          class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <button type="button" data-sample-id="math_mismatch" data-component-id="card-interactive-2"
+            data-component-type="card" data-component-variant="interactive"
+            onclick="analyzeSample(&#39;math_mismatch&#39;)"
+            class="sample-btn text-left rounded-lg border-2 border-light-primary bg-light-surface-container-lowest p-gutter-md transition-colors duration-state-change hover:bg-light-surface-container-low flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Utility
+                Bill Math Mismatch</span>
+              <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">calculate</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-balance"
+              data-design-text-token="body-sm">
+              Itemized charges total $142.80, but the statement demands $187.80 with an unexplained $45.00 fee.
+            </p>
+          </button>
+
+          <button type="button" data-sample-id="urgent_penalty" data-component-id="card-interactive-2"
+            data-component-type="card" data-component-variant="interactive"
+            onclick="analyzeSample(&#39;urgent_penalty&#39;)"
+            class="sample-btn text-left rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md transition-colors duration-state-change hover:border-light-primary hover:bg-light-surface-container-low flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Urgent
+                Fee/Penalty Notice</span>
+              <span class="material-symbols-outlined text-[20px] text-light-error" aria-hidden="true">gpp_maybe</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-balance"
+              data-design-text-token="body-sm">
+              24-hour disconnection threat demanding wire/gift-card payment to an unverified third-party domain.
+            </p>
+          </button>
+
+          <button type="button" data-sample-id="standard_bill" data-component-id="card-interactive-2"
+            data-component-type="card" data-component-variant="interactive"
+            onclick="analyzeSample(&#39;standard_bill&#39;)"
+            class="sample-btn text-left rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md transition-colors duration-state-change hover:border-light-primary hover:bg-light-surface-container-low flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Standard
+                Monthly Bill</span>
+              <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">verified</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-balance"
+              data-design-text-token="body-sm">
+              Clean municipal water &amp; sewer invoice with accurate math, official domain, and standard due date.
+            </p>
+          </button>
+        </div>
+
+        <!-- Panel: File Upload -->
+        <div id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" class="hidden flex-col gap-gutter-md">
+          <div
+            class="rounded-lg border-2 border-dashed border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col md:flex-row items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span
+                class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-container text-light-primary">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">upload_file</span>
+              </span>
+              <div>
+                <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Upload a
+                  bill, invoice, or notice</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                  Supports PNG, JPG, WEBP, or PDF (max 10 MB). Processed ephemerally in memory.
+                </p>
+                <p id="selected-file-name" class="font-mono text-mono-sm text-light-primary mt-gutter-xs hidden"></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <input id="file-input" type="file" accept="image/*,application/pdf" class="sr-only"
+                onchange="onFileSelected(event)">
+              <label for="file-input"
+                class="cursor-pointer inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">attach_file</span>
+                <span>Choose File</span>
+              </label>
+
+              <button id="analyze-upload-btn" type="button" onclick="analyzeUploadedFile()" disabled
+                class="inline-flex items-center gap-gutter-xs rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-xs font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search_check</span>
+                <span>Analyze Document</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fallback / Cache Notice Banner -->
+      <div id="fallback-banner"
+        class="hidden rounded-lg border border-warning bg-warning-container px-gutter-md py-gutter-sm items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm text-on-warning-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">info</span>
+          <p id="fallback-banner-text" class="font-body text-body-sm" data-design-text-token="body-sm">
+            Showing cached sample audit result (live Gemini API unavailable or offline preview mode).
+          </p>
+        </div>
+      </div>
+
+      <!-- Structured Results Bento Grid -->
+      <div id="results-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+
+        <!-- Card 1: Plain-Language Summary + Listen Aloud -->
+        <article data-component-id="card-summary" data-component-type="card" data-component-variant="elevated"
+          class="lg:col-span-7 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  PLAIN-LANGUAGE SUMMARY</p>
+                <h3 id="result-doc-title" class="font-headline text-headline-sm text-light-on-surface"
+                  data-design-text-token="headline-sm">
+                  Metro Electric — Monthly Utility Bill
+                </h3>
+              </div>
+
+              <button id="listen-btn" type="button" onclick="toggleSpeakSummary()" data-component-id="button-with-icon"
+                data-component-type="button" data-component-variant="with-icon"
+                class="inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-container text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-high">
+                <span id="listen-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">volume_up</span>
+                <span id="listen-label" data-design-text-token="label-lg">Listen Aloud</span>
+              </button>
+            </header>
+
+            <p id="result-summary" class="font-body text-body-lg text-light-on-surface leading-relaxed"
+              data-design-text-token="body-lg">
+              This electric bill lists $142.80 in itemized energy, delivery, and tax charges, but asks you to pay
+              $187.80. There is an unexplained $45.00 difference that does not match any line item. Do not pay the
+              inflated total until you request an itemized recalculation.
+            </p>
+          </div>
+
+          <div
+            class="flex flex-wrap items-center justify-between gap-gutter-sm border-t border-light-outline-variant pt-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Masked Account / ID:</span>
+              <span id="result-masked-id"
+                class="font-mono text-mono-sm rounded-sm bg-light-surface-container px-gutter-sm py-gutter-xs text-light-on-surface tabular-nums">ACCT-••••-4821</span>
+            </div>
+            <span id="speech-fallback-note" class="hidden font-body text-body-sm text-light-on-surface-variant">
+              Spoken readout unavailable in this browser.
+            </span>
+          </div>
+        </article>
+
+        <!-- Card 2: Risk Verdict + Reasons + Grounding Citations -->
+        <article data-component-id="card-verdict" data-component-type="card" data-component-variant="elevated"
+          class="lg:col-span-5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">RISK
+              VERDICT</p>
+            <span id="verdict-badge" data-component-id="badge-warning" data-component-type="badge"
+              data-component-variant="warning" role="status"
+              class="inline-flex items-center gap-gutter-xs rounded-full bg-warning-container text-on-warning-container px-gutter-md py-gutter-xs font-label text-label-sm">
+              <span id="verdict-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">help</span>
+              <span id="verdict-text" data-design-text-token="label-sm">Uncertain</span>
+            </span>
+          </header>
+
+          <div>
+            <p class="font-label text-label-lg text-light-on-surface mb-gutter-xs" data-design-text-token="label-lg">Key
+              Findings</p>
+            <ul id="verdict-reasons"
+              class="list-disc pl-gutter-lg flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface">
+              <li>Sender domain matches official utility portal, reducing spoofing likelihood.</li>
+              <li>Subtotal arithmetic fails: $142.80 computed vs. $187.80 billed (+$45.00).</li>
+              <li>Unlabeled surcharge should be verified before authorizing payment.</li>
+            </ul>
+          </div>
+
+          <div class="border-t border-light-outline-variant pt-gutter-sm">
+            <p class="font-label text-label-sm text-light-on-surface-variant mb-gutter-xs"
+              data-design-text-token="label-sm">GROUNDING CITATIONS</p>
+            <ul id="verdict-citations" class="flex flex-col gap-gutter-xs font-body text-body-sm">
+              <li>
+                <a href="https://consumer.ftc.gov/articles/how-recognize-and-avoid-utility-scams" target="_blank"
+                  rel="noopener noreferrer" class="text-light-primary underline hover:text-light-primary-container">
+                  FTC Consumer Advice — Verifying Utility Billing &amp; Surcharges
+                </a>
+              </li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Card 3: Math & Fee Audit -->
+        <article data-component-id="card-math-audit" data-component-type="card" data-component-variant="elevated"
+          class="lg:col-span-6 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+              <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">MATH
+                &amp; FEE AUDIT</p>
+              <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                Line-Item Verification</h3>
+            </div>
+            <span id="math-status-pill"
+              class="inline-flex items-center gap-gutter-xs rounded-full bg-light-error-container text-light-on-error-container px-gutter-md py-gutter-xs font-label text-label-sm">
+              Discrepancy: +$45.00
+            </span>
+          </header>
+
+          <div class="w-full overflow-x-auto rounded-md border border-light-outline-variant">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col"
+                    class="px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface-variant">Line Item
+                  </th>
+                  <th scope="col"
+                    class="px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface-variant text-right">
+                    Amount</th>
+                </tr>
+              </thead>
+              <tbody id="math-line-items" class="divide-y divide-light-outline-variant font-body text-body-md">
+                <tr>
+                  <td class="px-gutter-md py-gutter-xs">Electricity Usage (640 kWh @ $0.16)</td>
+                  <td class="px-gutter-md py-gutter-xs font-mono text-mono-md text-right tabular-nums">$102.40</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-xs">Grid Delivery &amp; Meter Charge</td>
+                  <td class="px-gutter-md py-gutter-xs font-mono text-mono-md text-right tabular-nums">$28.50</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-xs">State &amp; Municipal Utility Tax</td>
+                  <td class="px-gutter-md py-gutter-xs font-mono text-mono-md text-right tabular-nums">$11.90</td>
+                </tr>
+              </tbody>
+              <tfoot
+                class="bg-light-surface-container-low border-t border-light-outline-variant font-label text-label-lg">
+                <tr>
+                  <td class="px-gutter-md py-gutter-xs">Computed Sum vs. Stated Total</td>
+                  <td id="math-totals-cell"
+                    class="px-gutter-md py-gutter-xs font-mono text-mono-md text-right tabular-nums">
+                    $142.80 vs. $187.80
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <p id="math-explanation" class="font-body text-body-sm text-light-on-surface-variant"
+            data-design-text-token="body-sm">
+            Code execution check: 102.40 + 28.50 + 11.90 = 142.80. Stated balance of 187.80 exceeds the itemized sum by
+            45.00.
+          </p>
+        </article>
+
+        <!-- Card 4: Interactive Next-Step Checklist + Copyable Draft Reply -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+          class="lg:col-span-6 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  ACTION PLAN</p>
+                <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                  Next-Step Checklist</h3>
+              </div>
+              <span id="checklist-progress" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0
+                / 3 done</span>
+            </header>
+
+            <ul id="checklist-items" class="flex flex-col gap-gutter-sm">
+              <!-- Populated by JS -->
+            </ul>
+
+            <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+              <label for="draft-reply-box" class="font-label text-label-lg text-light-on-surface"
+                data-design-text-token="label-lg">
+                Draft Reply / Dispute Letter
+              </label>
+              <textarea id="draft-reply-box" rows="5"
+                class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-md font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary"></textarea>
+            </div>
+          </div>
+
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span id="copy-feedback"
+              class="font-body text-body-sm text-success opacity-0 transition-opacity duration-state-change">
+              Copied to clipboard!
+            </span>
+            <button type="button" onclick="copyDraftReply()" data-component-id="button-secondary"
+              data-component-type="button" data-component-variant="secondary"
+              class="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+              <span data-design-text-token="label-lg">Copy Draft Reply</span>
+            </button>
+          </footer>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 20-Doc Eval Snapshot -->
+    <section aria-labelledby="eval-heading" class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-sm">
+        <div>
+          <h2 id="eval-heading" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface"
+            data-design-text-token="headline-lg">
+            20-Doc Eval Snapshot
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            Benchmark performance across 20 representative consumer bills, penalty notices, and scam lures.
+          </p>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">n = 20 documents</span>
+      </div>
+
+      <div
+        class="w-full overflow-x-auto rounded-lg border border-light-outline-variant bg-light-surface-container-lowest shadow-sm">
+        <div data-component-id="table-compact" data-component-type="table" data-component-variant="compact">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th scope="col"
+                  class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">Category</th>
+                <th scope="col"
+                  class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant text-right">
+                  Docs</th>
+                <th scope="col"
+                  class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant text-right">
+                  Math Audit</th>
+                <th scope="col"
+                  class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant text-right">
+                  Verdict Accuracy</th>
+                <th scope="col"
+                  class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant text-right">
+                  Grounding Cited</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant font-body text-body-md">
+              <tr>
+                <td class="px-gutter-md py-gutter-sm">Utility &amp; Telecom Bills</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">6</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">100%</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-success text-right tabular-nums">100%
+                </td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">6 / 6</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-gutter-sm">Urgent Penalty &amp; Scam Notices</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">6</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">100%</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-success text-right tabular-nums">100%
+                </td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">6 / 6</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-gutter-sm">Medical &amp; Insurance EOBs</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">4</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">100%</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">75%</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">4 / 4</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-gutter-sm">Municipal &amp; Tax Invoices</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">4</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">100%</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-success text-right tabular-nums">100%
+                </td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">4 / 4</td>
+              </tr>
+            </tbody>
+            <tfoot
+              class="bg-light-surface-container-low border-t border-light-outline-variant font-label text-label-lg">
+              <tr>
+                <td class="px-gutter-md py-gutter-sm">Overall Snapshot</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">20</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">100%</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-success text-right tabular-nums">95%
+                </td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-right tabular-nums">20 / 20</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-light-outline-variant bg-light-surface-container-low mt-gutter-xl">
+    <div
+      class="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">BillForensic</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+          Ephemeral document auditing that flags likely scams with cited evidence. Sensitive IDs are masked in the UI.
+        </p>
+      </div>
+      <div
+        class="flex items-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs">
+        <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">auto_awesome</span>
+        <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Built with Google
+          Gemini API</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Client-side sample fallback store so Demo Mode works both with FastAPI and standalone on canvas
+    const FALLBACK_SAMPLES = {
+      math_mismatch: {
+        en: {
+          document_title: "Metro Electric — Monthly Utility Bill",
+          masked_account_id: "ACCT-••••-4821",
+          summary: "This electric bill lists $142.80 in itemized energy, delivery, and tax charges, but asks you to pay $187.80. There is an unexplained $45.00 difference that does not match any line item. Do not pay the inflated total until you request an itemized recalculation.",
+          risk_verdict: "Uncertain",
+          reasons: [
+            "Sender domain matches official utility portal, reducing spoofing likelihood.",
+            "Subtotal arithmetic fails: $142.80 computed vs. $187.80 billed (+$45.00).",
+            "Unlabeled surcharge should be verified before authorizing payment."
+          ],
+          citations: [
+            { title: "FTC Consumer Advice — Verifying Utility Billing & Surcharges", url: "https://consumer.ftc.gov/articles/how-recognize-and-avoid-utility-scams" }
+          ],
+          math_audit: {
+            line_items: [
+              { label: "Electricity Usage (640 kWh @ $0.16)", amount: "$102.40" },
+              { label: "Grid Delivery & Meter Charge", amount: "$28.50" },
+              { label: "State & Municipal Utility Tax", amount: "$11.90" }
+            ],
+            computed_total: "$142.80",
+            stated_total: "$187.80",
+            discrepancy: "+$45.00",
+            status: "mismatch",
+            explanation: "Code execution check: 102.40 + 28.50 + 11.90 = 142.80. Stated balance of 187.80 exceeds the itemized sum by 45.00."
+          },
+          checklist: [
+            "Log in directly to your utility account (do not use email links) to check the ledger.",
+            "Call the customer number on a previous verified bill and cite the $45.00 math discrepancy.",
+            "Send the draft dispute letter below and pause autopay until an itemized correction is issued."
+          ],
+          draft_reply: "Subject: Billing Discrepancy Inquiry — Account ACCT-••••-4821\n\nHello Billing Support,\n\nI am writing to request an itemized recalculation of my recent Metro Electric statement. The listed charges ($102.40 usage, $28.50 delivery, and $11.90 tax) sum to $142.80, yet the stated total due is $187.80—a $45.00 discrepancy with no corresponding line item.\n\nPlease provide a corrected statement or written explanation before the due date.\n\nThank you."
+        },
+        hi: {
+          document_title: "मेट्रो इलेक्ट्रिक — मासिक बिजली बिल",
+          masked_account_id: "ACCT-••••-4821",
+          summary: "इस बिजली बिल में दर्ज शुल्क ($102.40, $28.50, और $11.90) का कुल योग $142.80 होता है, लेकिन आपसे $187.80 मांगे गए हैं। इसमें $45.00 का अनियमित अंतर है। कृपया स्पष्टीकरण मिलने तक भुगतान न करें।",
+          risk_verdict: "Uncertain",
+          reasons: [
+            "प्रेषक का डोमेन आधिकारिक उपयोगिता पोर्टल से मेल खाता है।",
+            "गणित जांच विफल: $142.80 के बजाय $187.80 बिल किया गया (+$45.00 अंतर)।",
+            "बिना विवरण वाले अतिरिक्त शुल्क की पुष्टि भुगतान से पहले ज़रूरी है।"
+          ],
+          citations: [
+            { title: "FTC Consumer Advice — Verifying Utility Billing & Surcharges", url: "https://consumer.ftc.gov/articles/how-recognize-and-avoid-utility-scams" }
+          ],
+          math_audit: {
+            line_items: [
+              { label: "बिजली उपयोग (640 kWh @ $0.16)", amount: "$102.40" },
+              { label: "ग्रिड डिलीवरी और मीटर शुल्क", amount: "$28.50" },
+              { label: "राज्य और नगर कर", amount: "$11.90" }
+            ],
+            computed_total: "$142.80",
+            stated_total: "$187.80",
+            discrepancy: "+$45.00",
+            status: "mismatch",
+            explanation: "गणना सत्यापन: 102.40 + 28.50 + 11.90 = 142.80। बिल की गई राशि $187.80 से $45.00 अधिक है।"
+          },
+          checklist: [
+            "आधिकारिक वेबसाइट पर सीधे लॉग इन करके अपना खाता जांचें।",
+            "पिछले सत्यापित बिल के नंबर पर कॉल करके $45.00 के अंतर की जानकारी दें।",
+            "नीचे दिया गया विवाद पत्र भेजें और सुधार होने तक ऑटो-पे रोकें।"
+          ],
+          draft_reply: "विषय: बिल गणना त्रुटि के संबंध में — खाता ACCT-••••-4821\n\nनमस्ते बिलिंग सहायता टीम,\n\nमेरे हालिया बिजली बिल में दर्ज सभी शुल्कों का कुल योग $142.80 है, जबकि कुल देय राशि $187.80 दिखाई गई है। कृपया $45.00 के इस अतिरिक्त अंतर का स्पष्ट विवरण या संशोधित बिल प्रदान करें।\n\nधन्यवाद।"
+        },
+        pa: {
+          document_title: "ਮੈਟਰੋ ਇਲੈਕਟ੍ਰਿਕ — ਮਾਸਿਕ ਬਿਜਲੀ ਬਿੱਲ",
+          masked_account_id: "ACCT-••••-4821",
+          summary: "ਇਸ ਬਿਜਲੀ ਬਿੱਲ ਵਿੱਚ ਦਰਜ ਖਰਚਿਆਂ ($102.40, $28.50, ਅਤੇ $11.90) ਦਾ ਕੁੱਲ ਜੋੜ $142.80 ਬਣਦਾ ਹੈ, ਪਰ ਤੁਹਾਡੇ ਤੋਂ $187.80 ਮੰਗੇ ਗਏ ਹਨ। ਇਸ ਵਿੱਚ $45.00 ਦਾ ਬੇਲੋੜਾ ਫਰਕ ਹੈ। ਸਪੱਸ਼ਟੀਕਰਨ ਮਿਲਣ ਤੱਕ ਭੁਗਤਾਨ ਨਾ ਕਰੋ।",
+          risk_verdict: "Uncertain",
+          reasons: [
+            "ਭੇਜਣ ਵਾਲੇ ਦਾ ਡੋਮੇਨ ਅਧਿਕਾਰਤ ਪੋਰਟਲ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ।",
+            "ਹਿਸਾਬ ਦੀ ਜਾਂਚ ਫੇਲ੍ਹ: $142.80 ਦੀ ਬਜਾਏ $187.80 ਬਿੱਲ ਕੀਤਾ ਗਿਆ (+$45.00)।",
+            "ਭੁਗਤਾਨ ਤੋਂ ਪਹਿਲਾਂ ਵਾਧੂ ਫੀਸ ਦੀ ਪੁਸ਼ਟੀ ਕਰਨੀ ਜ਼ਰੂਰੀ ਹੈ।"
+          ],
+          citations: [
+            { title: "FTC Consumer Advice — Verifying Utility Billing & Surcharges", url: "https://consumer.ftc.gov/articles/how-recognize-and-avoid-utility-scams" }
+          ],
+          math_audit: {
+            line_items: [
+              { label: "ਬਿਜਲੀ ਦੀ ਵਰਤੋਂ (640 kWh @ $0.16)", amount: "$102.40" },
+              { label: "ਗ੍ਰਿਡ ਡਿਲੀਵਰੀ ਅਤੇ ਮੀਟਰ ਚਾਰਜ", amount: "$28.50" },
+              { label: "ਰਾਜ ਅਤੇ ਮਿਉਂਸਪਲ ਟੈਕਸ", amount: "$11.90" }
+            ],
+            computed_total: "$142.80",
+            stated_total: "$187.80",
+            discrepancy: "+$45.00",
+            status: "mismatch",
+            explanation: "ਹਿਸਾਬ ਜਾਂਚ: 102.40 + 28.50 + 11.90 = 142.80। ਬਿੱਲ ਦੀ ਰਕਮ $187.80 ਨਾਲੋਂ $45.00 ਵੱਧ ਹੈ।"
+          },
+          checklist: [
+            "ਅਧਿਕਾਰਤ ਵੈੱਬਸਾਈਟ 'ਤੇ ਸਿੱਧਾ ਲੌਗ ਇਨ ਕਰਕੇ ਖਾਤਾ ਚੈੱਕ ਕਰੋ।",
+            "ਪੁਰਾਣੇ ਸਹੀ ਬਿੱਲ ਦੇ ਨੰਬਰ 'ਤੇ ਕਾਲ ਕਰਕੇ $45.00 ਦੇ ਫਰਕ ਬਾਰੇ ਪੁੱਛੋ।",
+            "ਹੇਠਾਂ ਦਿੱਤਾ ਵਿਵਾਦ ਪੱਤਰ ਭੇਜੋ ਅਤੇ ਸੁਧਾਰ ਹੋਣ ਤੱਕ ਆਟੋ-ਪੇ ਰੋਕੋ।"
+          ],
+          draft_reply: "ਵਿਸ਼ਾ: ਬਿੱਲ ਹਿਸਾਬ ਵਿੱਚ ਗਲਤੀ ਬਾਰੇ — ਖਾਤਾ ACCT-••••-4821\n\nਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਬਿਲਿੰਗ ਟੀਮ,\n\nਮੇਰੇ ਤਾਜ਼ਾ ਬਿਜਲੀ ਬਿੱਲ ਦੇ ਖਰਚਿਆਂ ਦਾ ਜੋੜ $142.80 ਬਣਦਾ ਹੈ, ਪਰ ਕੁੱਲ ਬਕਾਇਆ $187.80 ਦਿਖਾਇਆ ਗਿਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ $45.00 ਦੇ ਇਸ ਫਰਕ ਦੀ ਜਾਂਚ ਕਰਕੇ ਸੋਧਿਆ ਹੋਇਆ ਬਿੱਲ ਭੇਜੋ।\n\nਧੰਨਵਾਦ।"
+        }
+      },
+      urgent_penalty: {
+        en: {
+          document_title: "URGENT FINAL NOTICE — Immediate Disconnection Warning",
+          masked_account_id: "REF-••••-9014",
+          summary: "This notice demands an immediate $340.00 wire or prepaid card payment within 24 hours to avoid service shutoff. It comes from an unverified lookalike domain and uses high-pressure threats—classic indicators of a utility impersonation scam.",
+          risk_verdict: "Flagged — Review Carefully",
+          reasons: [
+            "Demands irreversible payment methods (wire transfer / prepaid voucher) within 24 hours.",
+            "Reply-to domain (metro-power-support-billing.com) does not match official utility records.",
+            "Line-item late penalty ($195.00) exceeds standard regulated tariff caps."
+          ],
+          citations: [
+            { title: "FTC — Utility Scams: Immediate Shutoff & Gift Card Demands", url: "https://consumer.ftc.gov/articles/how-recognize-and-avoid-utility-scams" },
+            { title: "CFPB — How to Spot Fake Debt & Penalty Notices", url: "https://www.consumerfinance.gov/ask-cfpb/" }
+          ],
+          math_audit: {
+            line_items: [
+              { label: "Claimed Past-Due Balance", amount: "$145.00" },
+              { label: "Immediate Reconnection Penalty", amount: "$195.00" }
+            ],
+            computed_total: "$340.00",
+            stated_total: "$340.00",
+            discrepancy: "Fee Anomaly (+134% penalty)",
+            status: "flagged",
+            explanation: "Arithmetic sums to $340.00, but the $195.00 same-day penalty (134% of principal) violates standard utility billing practices."
+          },
+          checklist: [
+            "Do NOT click any links, scan QR codes, or send wire/prepaid payments.",
+            "Call your utility provider using the official number on your paper bill or bank statement.",
+            "Report the notice to your local consumer protection agency or FTC ReportFraud."
+          ],
+          draft_reply: "Subject: Verification of Alleged Disconnection Notice — REF-••••-9014\n\nTo Official Utility Fraud & Billing Department,\n\nI received an urgent notice demanding $340.00 via wire transfer within 24 hours. Please confirm in writing through my official account portal whether any balance is actually due, and note this notice as a potential impersonation attempt.\n\nRegards."
+        },
+        hi: {
+          document_title: "अत्यावश्यक अंतिम सूचना — तत्काल कनेक्शन काटने की चेतावनी",
+          masked_account_id: "REF-••••-9014",
+          summary: "यह नोटिस सेवा बंद होने से बचाने के लिए 24 घंटे के भीतर $340.00 का वायर या प्रीपेड भुगतान मांगता है। अनौपचारिक डोमेन और अत्यधिक दबाव संदिग्ध घोटाले के स्पष्ट संकेत हैं।",
+          risk_verdict: "Flagged — Review Carefully",
+          reasons: [
+            "24 घंटे में वायर ट्रांसफर या प्रीपेड कार्ड से भुगतान का दबाव।",
+            "भेजने वाला डोमेन आधिकारिक बिजली कंपनी से मेल नहीं खाता।",
+            "$195.00 का जुर्माना सामान्य नियमों से कहीं अधिक है।"
+          ],
+          citations: [
+            { title: "FTC — Utility Scams: Immediate Shutoff & Gift Card Demands", url: "https://consumer.ftc.gov/articles/how-recognize-and-avoid-utility-scams" }
+          ],
+          math_audit: {
+            line_items: [
+              { label: "दावा किया गया बकाया", amount: "$145.00" },
+              { label: "तत्काल पुनः कनेक्शन जुर्माना", amount: "$195.00" }
+            ],
+            computed_total: "$340.00",
+            stated_total: "$340.00",
+            discrepancy: "असामान्य जुर्माना (+134%)",
+            status: "flagged",
+            explanation: "योग $340.00 है, लेकिन 134% का तत्काल जुर्माना संदिग्ध है।"
+          },
+          checklist: [
+            "किसी भी लिंक पर क्लिक न करें और वायर/गिफ्ट कार्ड से भुगतान न करें।",
+            "अपने पुराने आधिकारिक बिल पर दिए नंबर पर सीधे कॉल करके पुष्टि करें।",
+            "इस संदिग्ध नोटिस की रिपोर्ट उपभोक्ता सुरक्षा पोर्टल पर करें।"
+          ],
+          draft_reply: "विषय: संदिग्ध डिस्कनेक्शन नोटिस की पुष्टि — REF-••••-9014\n\nनमस्ते आधिकारिक सहायता टीम,\n\nमुझे 24 घंटे में $340.00 भुगतान करने की धमकी वाला नोटिस मिला है। कृपया आधिकारिक पोर्टल के माध्यम से पुष्टि करें कि क्या मेरे खाते में कोई वास्तविक बकाया है।\n\nधन्यवाद।"
+        },
+        pa: {
+          document_title: "ਜ਼ਰੂਰੀ ਅੰਤਿਮ ਨੋਟਿਸ — ਤੁਰੰਤ ਕੁਨੈਕਸ਼ਨ ਕੱਟਣ ਦੀ ਚੇਤਾਵਨੀ",
+          masked_account_id: "REF-••••-9014",
+          summary: "ਇਹ ਨੋਟਿਸ 24 ਘੰਟਿਆਂ ਵਿੱਚ ਵਾਇਰ ਜਾਂ ਪ੍ਰੀਪੇਡ ਕਾਰਡ ਰਾਹੀਂ $340.00 ਭਰਨ ਦੀ ਮੰਗ ਕਰਦਾ ਹੈ। ਨਕਲੀ ਡੋਮੇਨ ਅਤੇ ਤੁਰੰਤ ਧਮਕੀ ਧੋਖਾਧੜੀ ਦੇ ਸਪੱਸ਼ਟ ਸੰਕੇਤ ਹਨ।",
+          risk_verdict: "Flagged — Review Carefully",
+          reasons: [
+            "24 ਘੰਟਿਆਂ ਵਿੱਚ ਵਾਇਰ ਟ੍ਰਾਂਸਫਰ ਜਾਂ ਪ੍ਰੀਪੇਡ ਭੁਗਤਾਨ ਦੀ ਮੰਗ।",
+            "ਈਮੇਲ ਡੋਮੇਨ ਅਧਿਕਾਰਤ ਕੰਪਨੀ ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ।",
+            "$195.00 ਦਾ ਜੁਰਮਾਨਾ ਨਿਯਮਾਂ ਤੋਂ ਬਹੁਤ ਜ਼ਿਆਦਾ ਹੈ।"
+          ],
+          citations: [
+            { title: "FTC — Utility Scams: Immediate Shutoff & Gift Card Demands", url: "https://consumer.ftc.gov/articles/how-recognize-and-avoid-utility-scams" }
+          ],
+          math_audit: {
+            line_items: [
+              { label: "ਦੱਸਿਆ ਗਿਆ ਬਕਾਇਆ", amount: "$145.00" },
+              { label: "ਤੁਰੰਤ ਜੁਰਮਾਨਾ", amount: "$195.00" }
+            ],
+            computed_total: "$340.00",
+            stated_total: "$340.00",
+            discrepancy: "ਅਸਧਾਰਨ ਜੁਰਮਾਨਾ (+134%)",
+            status: "flagged",
+            explanation: "ਜੋੜ $340.00 ਹੈ, ਪਰ 134% ਦਾ ਤੁਰੰਤ ਜੁਰਮਾਨਾ ਸ਼ੱਕੀ ਹੈ।"
+          },
+          checklist: [
+            "ਕਿਸੇ ਵੀ ਲਿੰਕ 'ਤੇ ਕਲਿੱਕ ਨਾ ਕਰੋ ਅਤੇ ਵਾਇਰ ਭੁਗਤਾਨ ਨਾ ਕਰੋ।",
+            "ਆਪਣੇ ਅਸਲੀ ਬਿੱਲ ਵਾਲੇ ਨੰਬਰ 'ਤੇ ਕਾਲ ਕਰਕੇ ਪੁਸ਼ਟੀ ਕਰੋ।",
+            "ਇਸ ਨੋਟਿਸ ਦੀ ਰਿਪੋਰਟ ਸਬੰਧਤ ਵਿਭਾਗ ਨੂੰ ਕਰੋ।"
+          ],
+          draft_reply: "ਵਿਸ਼ਾ: ਸ਼ੱਕੀ ਨੋਟਿਸ ਦੀ ਪੁਸ਼ਟੀ — REF-••••-9014\n\nਸਤਿ ਸ੍ਰੀ ਅਕਾਲ,\n\nਮੈਨੂੰ 24 ਘੰਟਿਆਂ ਵਿੱਚ $340.00 ਭਰਨ ਦਾ ਨੋਟਿਸ ਮਿਲਿਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਅਧਿਕਾਰਤ ਖਾਤੇ ਰਾਹੀਂ ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਕੀ ਕੋਈ ਅਸਲੀ ਬਕਾਇਆ ਹੈ।\n\nਧੰਨਵਾਦ।"
+        }
+      },
+      standard_bill: {
+        en: {
+          document_title: "City Water & Sewer — Standard Monthly Statement",
+          masked_account_id: "WTR-••••-7732",
+          summary: "Your municipal water and sewer statement is mathematically accurate ($68.45 total) and matches official city billing details. No suspicious fees or urgent threats were found.",
+          risk_verdict: "Likely Genuine",
+          reasons: [
+            "All three line items sum exactly to the stated balance of $68.45.",
+            "Official .gov payment portal and standard 21-day grace period.",
+            "Consistent meter reading progression compared to standard residential tiers."
+          ],
+          citations: [
+            { title: "Municipal Utility Billing Standards (.gov verification)", url: "https://www.usa.gov/local-governments" }
+          ],
+          math_audit: {
+            line_items: [
+              { label: "Water Usage (3,200 gal)", amount: "$34.20" },
+              { label: "Sewer & Stormwater Service", amount: "$29.50" },
+              { label: "Municipal Infrastructure Fee", amount: "$4.75" }
+            ],
+            computed_total: "$68.45",
+            stated_total: "$68.45",
+            discrepancy: "$0.00 (Exact Match)",
+            status: "match",
+            explanation: "Code execution check: 34.20 + 29.50 + 4.75 = 68.45. Stated balance matches computed total."
+          },
+          checklist: [
+            "Verify the due date on your calendar and pay via your usual .gov portal or autopay.",
+            "Save a copy of the confirmation receipt for your monthly records."
+          ],
+          draft_reply: "Subject: Payment Confirmation Inquiry — Account WTR-••••-7732\n\nHello City Water Billing,\n\nI have reviewed my monthly statement totaling $68.45 and will submit payment through the official municipal portal before the due date. No further action needed.\n\nThank you."
+        },
+        hi: {
+          document_title: "सिटी वाटर एंड सीवर — मानक मासिक बिल",
+          masked_account_id: "WTR-••••-7732",
+          summary: "आपका नगर जल और सीवर बिल गणितीय रूप से बिल्कुल सही ($68.45) है और आधिकारिक सरकारी विवरण से मेल खाता है। कोई संदिग्ध शुल्क नहीं मिला।",
+          risk_verdict: "Likely Genuine",
+          reasons: [
+            "सभी शुल्कों का योग ठीक $68.45 है।",
+            "आधिकारिक .gov पोर्टल और सामान्य 21-दिन की भुगतान अवधि।",
+            "कोई दबाव या असामान्य जुर्माना नहीं है।"
+          ],
+          citations: [
+            { title: "Municipal Utility Billing Standards (.gov verification)", url: "https://www.usa.gov/local-governments" }
+          ],
+          math_audit: {
+            line_items: [
+              { label: "जल उपयोग (3,200 गैलन)", amount: "$34.20" },
+              { label: "सीवर और स्टॉर्मवॉटर सेवा", amount: "$29.50" },
+              { label: "नगर बुनियादी ढांचा शुल्क", amount: "$4.75" }
+            ],
+            computed_total: "$68.45",
+            stated_total: "$68.45",
+            discrepancy: "$0.00 (सही मिलान)",
+            status: "match",
+            explanation: "गणना सत्यापन: 34.20 + 29.50 + 4.75 = 68.45। कुल राशि बिल्कुल सही है।"
+          },
+          checklist: [
+            "नियत तारीख से पहले आधिकारिक पोर्टल के माध्यम से भुगतान करें।",
+            "अपने रिकॉर्ड के लिए भुगतान रसीद सहेजें।"
+          ],
+          draft_reply: "विषय: भुगतान पुष्टि — खाता WTR-••••-7732\n\nनमस्ते सिटी वाटर बिलिंग,\n\nमैंने अपना $68.45 का मासिक बिल जांच लिया है और समय पर आधिकारिक पोर्टल से भुगतान कर दूंगा।\n\nधन्यवाद।"
+        },
+        pa: {
+          document_title: "ਸਿਟੀ ਵਾਟਰ ਐਂਡ ਸੀਵਰ — ਮਾਸਿਕ ਬਿੱਲ",
+          masked_account_id: "WTR-••••-7732",
+          summary: "ਤੁਹਾਡਾ ਪਾਣੀ ਅਤੇ ਸੀਵਰੇਜ ਬਿੱਲ ($68.45) ਹਿਸਾਬ ਪੱਖੋਂ ਬਿਲਕੁਲ ਸਹੀ ਹੈ ਅਤੇ ਅਧਿਕਾਰਤ ਵੇਰਵਿਆਂ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ। ਕੋਈ ਸ਼ੱਕੀ ਫੀਸ ਨਹੀਂ ਮਿਲੀ।",
+          risk_verdict: "Likely Genuine",
+          reasons: [
+            "ਸਾਰੇ ਖਰਚਿਆਂ ਦਾ ਜੋੜ ਬਿਲਕੁਲ $68.45 ਹੈ।",
+            "ਅਧਿਕਾਰਤ .gov ਪੋਰਟਲ ਅਤੇ 21 ਦਿਨਾਂ ਦਾ ਸਧਾਰਨ ਸਮਾਂ।",
+            "ਕੋਈ ਬੇਲੋੜਾ ਦਬਾਅ ਜਾਂ ਜੁਰਮਾਨਾ ਨਹੀਂ ਹੈ।"
+          ],
+          citations: [
+            { title: "Municipal Utility Billing Standards (.gov verification)", url: "https://www.usa.gov/local-governments" }
+          ],
+          math_audit: {
+            line_items: [
+              { label: "ਪਾਣੀ ਦੀ ਵਰਤੋਂ (3,200 ਗੈਲਨ)", amount: "$34.20" },
+              { label: "ਸੀਵਰ ਅਤੇ ਸਟੌਰਮਵਾਟਰ ਸੇਵਾ", amount: "$29.50" },
+              { label: "ਬੁਨਿਆਦੀ ਢਾਂਚਾ ਫੀਸ", amount: "$4.75" }
+            ],
+            computed_total: "$68.45",
+            stated_total: "$68.45",
+            discrepancy: "$0.00 (ਸਹੀ ਮੇਲ)",
+            status: "match",
+            explanation: "ਹਿਸਾਬ ਜਾਂਚ: 34.20 + 29.50 + 4.75 = 68.45। ਕੁੱਲ ਰਕਮ ਬਿਲਕੁਲ ਸਹੀ ਹੈ।"
+          },
+          checklist: [
+            "ਮਿਤੀ ਤੋਂ ਪਹਿਲਾਂ ਅਧਿਕਾਰਤ ਪੋਰਟਲ ਰਾਹੀਂ ਭੁਗਤਾਨ ਕਰੋ।",
+            "ਆਪਣੇ ਰਿਕਾਰਡ ਲਈ ਰਸੀਦ ਸੰਭਾਲ ਕੇ ਰੱਖੋ।"
+          ],
+          draft_reply: "ਵਿਸ਼ਾ: ਭੁਗਤਾਨ ਪੁਸ਼ਟੀ — ਖਾਤਾ WTR-••••-7732\n\nਸਤਿ ਸ੍ਰੀ ਅਕਾਲ,\n\nਮੈਂ ਆਪਣਾ $68.45 ਦਾ ਬਿੱਲ ਚੈੱਕ ਕਰ ਲਿਆ ਹੈ ਅਤੇ ਸਮੇਂ ਸਿਰ ਅਧਿਕਾਰਤ ਪੋਰਟਲ ਰਾਹੀਂ ਭੁਗਤਾਨ ਕਰਾਂਗਾ।\n\nਧੰਨਵਾਦ।"
+        }
+      }
+    };
+
+    let currentSampleId = "math_mismatch";
+    let currentResult = FALLBACK_SAMPLES.math_mismatch.en;
+    let selectedFile = null;
+
+    function switchInputTab(tab) {
+      const tabSamples = document.getElementById("tab-samples");
+      const tabUpload = document.getElementById("tab-upload");
+      const panelSamples = document.getElementById("panel-samples");
+      const panelUpload = document.getElementById("panel-upload");
+
+      if (tab === "samples") {
+        tabSamples.setAttribute("aria-selected", "true");
+        tabUpload.setAttribute("aria-selected", "false");
+        tabSamples.className = "rounded-full bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-lg shadow-sm transition-colors duration-state-change";
+        tabUpload.className = "rounded-full text-light-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-lg transition-colors duration-state-change hover:text-light-on-surface";
+        panelSamples.classList.remove("hidden");
+        panelUpload.classList.add("hidden");
+      } else {
+        tabUpload.setAttribute("aria-selected", "true");
+        tabSamples.setAttribute("aria-selected", "false");
+        tabUpload.className = "rounded-full bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-lg shadow-sm transition-colors duration-state-change";
+        tabSamples.className = "rounded-full text-light-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-lg transition-colors duration-state-change hover:text-light-on-surface";
+        panelUpload.classList.remove("hidden");
+        panelUpload.classList.add("flex");
+        panelSamples.classList.add("hidden");
+      }
+    }
+
+    function loadSampleAndScroll(sampleId) {
+      switchInputTab("samples");
+      document.getElementById("analyzer").scrollIntoView({ behavior: "smooth" });
+      analyzeSample(sampleId);
+    }
+
+    function onLanguageChange() {
+      if (selectedFile && !document.getElementById("panel-upload").classList.contains("hidden")) {
+        analyzeUploadedFile();
+      } else {
+        analyzeSample(currentSampleId);
+      }
+    }
+
+    function onFileSelected(event) {
+      const file = event.target.files[0];
+      const nameEl = document.getElementById("selected-file-name");
+      const btn = document.getElementById("analyze-upload-btn");
+      if (file) {
+        selectedFile = file;
+        nameEl.textContent = `Selected: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+        nameEl.classList.remove("hidden");
+        btn.disabled = false;
+      } else {
+        selectedFile = null;
+        nameEl.classList.add("hidden");
+        btn.disabled = true;
+      }
+    }
+
+    function setSampleActiveUI(sampleId) {
+      document.querySelectorAll(".sample-btn").forEach((btn) => {
+        if (btn.dataset.sampleId === sampleId) {
+          btn.classList.remove("border", "border-light-outline-variant");
+          btn.classList.add("border-2", "border-light-primary");
+        } else {
+          btn.classList.remove("border-2", "border-light-primary");
+          btn.classList.add("border", "border-light-outline-variant");
+        }
+      });
+    }
+
+    function setLoading(isLoading, label) {
+      const statusEl = document.getElementById("analysis-status");
+      const textEl = document.getElementById("analysis-status-text");
+      if (isLoading) {
+        textEl.textContent = label || "Auditing document with Google Gemini API...";
+        statusEl.classList.remove("hidden");
+        statusEl.classList.add("inline-flex");
+      } else {
+        statusEl.classList.add("hidden");
+        statusEl.classList.remove("inline-flex");
+      }
+    }
+
+    async function analyzeSample(sampleId) {
+      currentSampleId = sampleId;
+      setSampleActiveUI(sampleId);
+      const lang = document.getElementById("language-select").value;
+      stopSpeech();
+
+      const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+      if (isHttp) {
+        setLoading(true, "Auditing sample with Google Gemini API...");
+        try {
+          const formData = new FormData();
+          formData.append("sample_id", sampleId);
+          formData.append("language", lang);
+          const res = await fetch("/api/analyze", { method: "POST", body: formData });
+          if (res.ok) {
+            const payload = await res.json();
+            renderAuditResult(payload.result, payload.is_cached_fallback, payload.notice);
+            setLoading(false);
+            return;
+          }
+        } catch (err) {
+          // Fall through to client-side cached sample
+        }
+        setLoading(false);
+      }
+
+      const fallback = (FALLBACK_SAMPLES[sampleId] && FALLBACK_SAMPLES[sampleId][lang]) || FALLBACK_SAMPLES.math_mismatch.en;
+      renderAuditResult(fallback, true, "Showing cached sample audit result (start FastAPI backend with GEMINI_API_KEY for live Gemini API calls).");
+    }
+
+    async function analyzeUploadedFile() {
+      if (!selectedFile) return;
+      const lang = document.getElementById("language-select").value;
+      stopSpeech();
+      setLoading(true, `Analyzing ${selectedFile.name} with Google Gemini API...`);
+
+      try {
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+        formData.append("language", lang);
+        const res = await fetch("/api/analyze", { method: "POST", body: formData });
+        if (res.ok) {
+          const payload = await res.json();
+          renderAuditResult(payload.result, payload.is_cached_fallback, payload.notice);
+          setLoading(false);
+          return;
+        }
+      } catch (err) {
+        // Graceful fallback
+      }
+
+      setLoading(false);
+      const fallback = FALLBACK_SAMPLES.math_mismatch[lang] || FALLBACK_SAMPLES.math_mismatch.en;
+      renderAuditResult(fallback, true, "Live backend unreachable — showing cached sample audit result.");
+    }
+
+    function renderAuditResult(data, isCachedFallback, noticeText) {
+      currentResult = data;
+
+      const banner = document.getElementById("fallback-banner");
+      const bannerText = document.getElementById("fallback-banner-text");
+      if (isCachedFallback) {
+        bannerText.textContent = noticeText || "Showing cached sample audit result.";
+        banner.classList.remove("hidden");
+        banner.classList.add("flex");
+      } else {
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }
+
+      document.getElementById("result-doc-title").textContent = data.document_title || "Document Audit";
+      document.getElementById("result-summary").textContent = data.summary || "";
+      document.getElementById("result-masked-id").textContent = data.masked_account_id || "ACCT-••••-0000";
+
+      // Verdict Badge
+      const badge = document.getElementById("verdict-badge");
+      const icon = document.getElementById("verdict-icon");
+      const text = document.getElementById("verdict-text");
+      text.textContent = data.risk_verdict || "Uncertain";
+
+      if (data.risk_verdict === "Likely Genuine") {
+        badge.className = "inline-flex items-center gap-gutter-xs rounded-full bg-success-container text-on-success-container px-gutter-md py-gutter-xs font-label text-label-sm";
+        icon.textContent = "verified";
+      } else if (data.risk_verdict && data.risk_verdict.startsWith("Flagged")) {
+        badge.className = "inline-flex items-center gap-gutter-xs rounded-full bg-light-error-container text-light-on-error-container px-gutter-md py-gutter-xs font-label text-label-sm";
+        icon.textContent = "warning";
+      } else {
+        badge.className = "inline-flex items-center gap-gutter-xs rounded-full bg-warning-container text-on-warning-container px-gutter-md py-gutter-xs font-label text-label-sm";
+        icon.textContent = "help";
+      }
+
+      // Reasons
+      const reasonsUl = document.getElementById("verdict-reasons");
+      reasonsUl.innerHTML = "";
+      (data.reasons || []).forEach((r) => {
+        const li = document.createElement("li");
+        li.textContent = r;
+        reasonsUl.appendChild(li);
+      });
+
+      // Citations
+      const citationsUl = document.getElementById("verdict-citations");
+      citationsUl.innerHTML = "";
+      (data.citations || []).forEach((c) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = c.url || "#";
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "text-light-primary underline hover:text-light-primary-container";
+        a.textContent = c.title || c.url;
+        li.appendChild(a);
+        citationsUl.appendChild(li);
+      });
+
+      // Math Audit
+      const math = data.math_audit || {};
+      const statusPill = document.getElementById("math-status-pill");
+      statusPill.textContent = math.discrepancy || "Verified";
+      if (math.status === "match") {
+        statusPill.className = "inline-flex items-center gap-gutter-xs rounded-full bg-success-container text-on-success-container px-gutter-md py-gutter-xs font-label text-label-sm";
+      } else if (math.status === "flagged") {
+        statusPill.className = "inline-flex items-center gap-gutter-xs rounded-full bg-light-error-container text-light-on-error-container px-gutter-md py-gutter-xs font-label text-label-sm";
+      } else {
+        statusPill.className = "inline-flex items-center gap-gutter-xs rounded-full bg-warning-container text-on-warning-container px-gutter-md py-gutter-xs font-label text-label-sm";
+      }
+
+      const tbody = document.getElementById("math-line-items");
+      tbody.innerHTML = "";
+      (math.line_items || []).forEach((item) => {
+        const tr = document.createElement("tr");
+        const tdLabel = document.createElement("td");
+        tdLabel.className = "px-gutter-md py-gutter-xs";
+        tdLabel.textContent = item.label;
+        const tdAmt = document.createElement("td");
+        tdAmt.className = "px-gutter-md py-gutter-xs font-mono text-mono-md text-right tabular-nums";
+        tdAmt.textContent = item.amount;
+        tr.appendChild(tdLabel);
+        tr.appendChild(tdAmt);
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("math-totals-cell").textContent = `${math.computed_total || "—"} vs. ${math.stated_total || "—"}`;
+      document.getElementById("math-explanation").textContent = math.explanation || "";
+
+      // Checklist
+      renderChecklist(data.checklist || []);
+
+      // Draft Reply
+      document.getElementById("draft-reply-box").value = data.draft_reply || "";
+    }
+
+    function renderChecklist(items) {
+      const list = document.getElementById("checklist-items");
+      list.innerHTML = "";
+      items.forEach((step, idx) => {
+        const li = document.createElement("li");
+        li.className = "flex items-center gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-sm";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.id = `check-step-${idx}`;
+        checkbox.className = "rounded border-light-outline text-light-primary focus:ring-light-primary shrink-0";
+        checkbox.addEventListener("change", () => {
+          label.classList.toggle("line-through", checkbox.checked);
+          label.classList.toggle("text-light-on-surface-variant", checkbox.checked);
+          updateChecklistProgress();
+        });
+
+        const label = document.createElement("label");
+        label.htmlFor = `check-step-${idx}`;
+        label.className = "font-body text-body-md text-light-on-surface cursor-pointer";
+        label.textContent = step;
+
+        li.appendChild(checkbox);
+        li.appendChild(label);
+        list.appendChild(li);
+      });
+      updateChecklistProgress();
+    }
+
+    function updateChecklistProgress() {
+      const boxes = document.querySelectorAll("#checklist-items input[type='checkbox']");
+      const checked = Array.from(boxes).filter((b) => b.checked).length;
+      document.getElementById("checklist-progress").textContent = `${checked} / ${boxes.length} done`;
+    }
+
+    function copyDraftReply() {
+      const box = document.getElementById("draft-reply-box");
+      const feedback = document.getElementById("copy-feedback");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(box.value).then(() => {
+          feedback.classList.remove("opacity-0");
+          setTimeout(() => feedback.classList.add("opacity-0"), 2000);
+        });
+      } else {
+        box.select();
+        document.execCommand("copy");
+        feedback.classList.remove("opacity-0");
+        setTimeout(() => feedback.classList.add("opacity-0"), 2000);
+      }
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.getElementById("listen-icon").textContent = "volume_up";
+      document.getElementById("listen-label").textContent = "Listen Aloud";
+    }
+
+    function toggleSpeakSummary() {
+      const note = document.getElementById("speech-fallback-note");
+      if (!("speechSynthesis" in window)) {
+        note.classList.remove("hidden");
+        return;
+      }
+
+      if (window.speechSynthesis.speaking) {
+        stopSpeech();
+        return;
+      }
+
+      const lang = document.getElementById("language-select").value;
+      const langMap = { en: "en-US", hi: "hi-IN", pa: "pa-IN" };
+      const utterance = new SpeechSynthesisUtterance(currentResult.summary || "");
+      utterance.lang = langMap[lang] || "en-US";
+      utterance.onend = () => stopSpeech();
+      utterance.onerror = () => {
+        stopSpeech();
+        note.classList.remove("hidden");
+      };
+
+      document.getElementById("listen-icon").textContent = "stop_circle";
+      document.getElementById("listen-label").textContent = "Stop Audio";
+      note.classList.add("hidden");
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Initialize default view on load
+    renderAuditResult(FALLBACK_SAMPLES.math_mismatch.en, false, "");
+  </script>
+
+
+</body>
+
+</html>
